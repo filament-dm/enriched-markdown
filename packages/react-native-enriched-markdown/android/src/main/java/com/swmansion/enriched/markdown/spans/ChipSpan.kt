@@ -43,14 +43,15 @@ class ChipSpan(
   private val density = context.resources.displayMetrics.density
 
   // Mirrors the app's MentionChip: 6dp lead, 14dp avatar, 6dp gap, 8dp trail,
-  // a 200dp cap on the label, 2dp above and below the text.
+  // a 200dp cap on the label, pill height = 1.25 * fontSize.
   private val padLeft = 6f * density
   private val padRight = 8f * density
   private val gap = 6f * density
   private val avatarSize = 14f * density
-  private val padV = 2f * density
+  private val pillHeightFactor = 1.25f
   private val maxLabelWidth = 200f * density
   private val squircleRadius = 3f * density
+  private val blockFontSize = blockStyle.fontSize
 
   private val labelPaint =
     TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -130,6 +131,9 @@ class ChipSpan(
     paint: Paint,
   ) {
     val metrics = labelPaint.fontMetrics
+    val glyphHeight = metrics.descent - metrics.ascent
+    val pillHeight = max(blockFontSize * pillHeightFactor, avatarSize + 2f * density)
+    val padV = max(0f, (pillHeight - glyphHeight) / 2f)
     val chipTop = y + metrics.ascent - padV
     val chipBottom = y + metrics.descent + padV
     val height = chipBottom - chipTop

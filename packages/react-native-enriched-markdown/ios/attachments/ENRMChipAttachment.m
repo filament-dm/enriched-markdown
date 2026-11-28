@@ -5,12 +5,12 @@
 #import <objc/runtime.h>
 
 // Geometry mirrors the app's MentionChip: 6pt lead, 14pt avatar, 6pt gap,
-// 8pt trail, a 200pt cap on the label, 2pt above and below the text.
+// 8pt trail, a 200pt cap on the label, pill height = 1.25 * fontSize.
 static const CGFloat kChipPadLeft = 6.0;
 static const CGFloat kChipPadRight = 8.0;
 static const CGFloat kChipGap = 6.0;
 static const CGFloat kChipAvatar = 14.0;
-static const CGFloat kChipPadV = 2.0;
+static const CGFloat kChipPillHeightFactor = 1.25;
 static const CGFloat kChipMaxLabelWidth = 200.0;
 static const CGFloat kChipSquircleRadius = 3.0;
 static const CGFloat kChipGlyphFontSize = 10.0;
@@ -22,6 +22,7 @@ static const CGFloat kChipGlyphFontSize = 10.0;
 @property (nonatomic, strong, nullable) UIImage *rendered;
 @property (nonatomic, assign) CGSize chipSize;
 @property (nonatomic, assign) CGFloat labelWidth;
+@property (nonatomic, assign) CGFloat padV;
 @property (nonatomic, weak) NSTextContainer *textContainer;
 @end
 
@@ -65,14 +66,17 @@ static const CGFloat kChipGlyphFontSize = 10.0;
 {
   CGFloat ascent = self.font.ascender;
   CGFloat descent = -self.font.descender;
+  CGFloat glyphHeight = ascent + descent;
   CGFloat width = ceil([self.chip.label sizeWithAttributes:@{NSFontAttributeName : self.font}].width);
   self.labelWidth = MIN(width, kChipMaxLabelWidth);
-  CGFloat height = ceil(ascent + descent + 2 * kChipPadV);
+  CGFloat pillHeight = ceil(MAX(self.font.pointSize * kChipPillHeightFactor, kChipAvatar + 2.0));
+  CGFloat height = MAX(pillHeight, ceil(glyphHeight));
+  self.padV = MAX(0.0, (height - glyphHeight) / 2.0);
   self.chipSize =
       CGSizeMake(ceil(kChipPadLeft + kChipAvatar + kChipGap + self.labelWidth + kChipPadRight), height);
-  // Origin below the baseline by the descent plus the pad, so the label drawn
-  // kChipPadV from the top shares the line's baseline.
-  self.bounds = CGRectMake(0, -(descent + kChipPadV), self.chipSize.width, self.chipSize.height);
+  // Origin below the baseline by the descent plus padV, so the label drawn
+  // padV from the top shares the line's baseline.
+  self.bounds = CGRectMake(0, -(descent + self.padV), self.chipSize.width, self.chipSize.height);
 }
 
 - (CGRect)attachmentBoundsForTextContainer:(NSTextContainer *)textContainer
@@ -157,7 +161,7 @@ static const CGFloat kChipGlyphFontSize = 10.0;
       NSParagraphStyleAttributeName : paragraph,
     };
     CGRect labelRect =
-        CGRectMake(kChipPadLeft + kChipAvatar + kChipGap, kChipPadV, labelWidth, size.height - 2 * kChipPadV);
+        CGRectMake(kChipPadLeft + kChipAvatar + kChipGap, self.padV, labelWidth, size.height - 2 * self.padV);
     [chip.label drawWithRect:labelRect
                      options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingTruncatesLastVisibleLine
                   attributes:labelAttrs
