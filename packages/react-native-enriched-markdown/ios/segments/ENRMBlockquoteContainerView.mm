@@ -93,7 +93,7 @@ static CGFloat ENRMAdmonitionHeaderReservedHeight(StyleConfig *config, BOOL isAd
 static UIEdgeInsets ENRMBlockquoteContentInsetsForNode(StyleConfig *config, BOOL isAdmonition)
 {
   CGFloat padding = config.blockquotePadding;
-  CGFloat left = ceil(config.blockquoteBorderWidth + config.blockquoteGapWidth + padding);
+  CGFloat left = ceil(config.blockquoteBorderWidth + config.blockquoteGapWidth);
   CGFloat top = ceil(padding + ENRMAdmonitionHeaderReservedHeight(config, isAdmonition));
   CGFloat vertical = ceil(padding);
   CGFloat right = ceil(padding);
@@ -515,7 +515,7 @@ static UIEdgeInsets ENRMBlockquoteContentInsets(StyleConfig *config)
 {
   RCTUIColor *tint = [config admonitionColorForType:type];
   CGFloat padding = config.blockquotePadding;
-  CGFloat leftInset = ceil(config.blockquoteBorderWidth + config.blockquoteGapWidth + padding);
+  CGFloat leftInset = ceil(config.blockquoteBorderWidth + config.blockquoteGapWidth);
   CGFloat iconSize = ENRMAdmonitionIconSize(config);
   CGFloat headerHeight = ENRMAdmonitionHeaderContentHeight(config);
   CGFloat headerTop = ceil(padding);
