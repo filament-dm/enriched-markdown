@@ -149,7 +149,7 @@ template <typename StyleStruct> inline size_t computeStyleFingerprint(const Styl
 
   hashTextLayout(s.list);
   hashFields(s.list.bulletSize, s.list.markerMinWidth, s.list.bulletOffset, s.list.markerFontWeight, s.list.gapWidth, s.list.marginLeft,
-             s.list.itemSpacing);
+             s.list.itemSpacing, s.list.nestedListSpacing);
 
   // Code & Inlines
   hashFields(s.codeBlock.fontFamily, s.codeBlock.fontSize, s.codeBlock.fontWeight, s.codeBlock.marginTop,

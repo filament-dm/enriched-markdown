@@ -49,6 +49,7 @@ class BlockStyleContext {
   var accumulatedIndent = 0
 
   val listItemStarts = mutableListOf<Int>()
+  val listItemDepths = mutableListOf<Int>()
 
   private val orderedListItemNumbers = ArrayDeque<Int>()
 
@@ -162,6 +163,7 @@ class BlockStyleContext {
     taskItemCount = 0
     accumulatedIndent = 0
     listItemStarts.clear()
+    listItemDepths.clear()
     orderedListItemNumbers.clear()
   }
 }
