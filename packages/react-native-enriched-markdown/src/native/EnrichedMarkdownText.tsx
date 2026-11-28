@@ -33,6 +33,7 @@ import {
   normalizeMenuItem,
   normalizeLegacyBooleanMenuItem,
 } from '../normalizeMenuItem';
+import { processColor } from 'react-native';
 import type { NativeSyntheticEvent } from 'react-native';
 import type { MarkdownStyle, Md4cFlags } from '../types/MarkdownStyle';
 import type {
@@ -208,6 +209,7 @@ export const EnrichedMarkdownText = ({
   resolveImageSource,
   onLinksChange,
   linkPillContent,
+  inlineChips,
   linkRecognition,
   selectionMenuConfig,
   onSelectionCopy,
@@ -500,6 +502,22 @@ export const EnrichedMarkdownText = ({
     };
   }, [selectionMenuConfig]);
 
+  const nativeInlineChips = useMemo(
+    () =>
+      inlineChips?.map((chip) => ({
+        href: chip.href,
+        label: chip.label,
+        imageUri: chip.imageUri ?? '',
+        glyphText: chip.glyphText ?? '',
+        shape: chip.shape ?? 'circle',
+        color: processColor(chip.color) ?? 0,
+        backgroundColor: processColor(chip.backgroundColor) ?? 0,
+        avatarBackgroundColor: processColor(chip.avatarBackgroundColor) ?? 0,
+        glyphColor: processColor(chip.glyphColor) ?? 0,
+      })) ?? [],
+    [inlineChips]
+  );
+
   const resolvedAccessibilityLabels = useMemo(
     () => resolveAccessibilityLabels(accessibilityLabels),
     [accessibilityLabels]
@@ -571,6 +589,7 @@ export const EnrichedMarkdownText = ({
     onLinkContextMenuItemPress: handleLinkContextMenuItemPress,
     imageRequestHeaders: nativeImageRequestHeaders,
     linkPillContent: nativeLinkPillContent,
+    inlineChips: nativeInlineChips,
     selectionMenuConfig: normalizedSelectionMenuConfig,
     accessibilityLabels: resolvedAccessibilityLabels,
     onContextMenuItemPress: handleContextMenuItemPress,

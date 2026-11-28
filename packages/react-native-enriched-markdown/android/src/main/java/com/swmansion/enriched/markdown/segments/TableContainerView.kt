@@ -25,6 +25,7 @@ import com.swmansion.enriched.markdown.accessibility.AccessibilityLabels
 import com.swmansion.enriched.markdown.parser.MarkdownASTNode
 import com.swmansion.enriched.markdown.parser.MarkdownASTNode.NodeType
 import com.swmansion.enriched.markdown.renderer.Renderer
+import com.swmansion.enriched.markdown.spans.ChipSpan
 import com.swmansion.enriched.markdown.spans.ImageSpan
 import com.swmansion.enriched.markdown.spans.LinkPillSpan
 import com.swmansion.enriched.markdown.styles.StyleConfig
@@ -170,7 +171,13 @@ class TableContainerView(
       }
   }
 
-  private fun extractPlainText(node: MarkdownASTNode): String = node.content + node.children.joinToString("") { extractPlainText(it) }
+  private fun extractPlainText(node: MarkdownASTNode): String {
+    if (node.type == NodeType.Link) {
+      val chip = node.getAttribute("url")?.let { styleConfig.inlineChipForUrl(it) }
+      if (chip != null && chip.label.isNotEmpty()) return chip.label
+    }
+    return node.content + node.children.joinToString("") { extractPlainText(it) }
+  }
 
   private fun textAlignmentFromString(align: String?): Layout.Alignment =
     when (align) {
@@ -281,6 +288,7 @@ class TableContainerView(
     val cellTextView =
       CellTextView(context).apply {
         text = data.attributedText
+        ChipSpan.registerInTextView(this)
         textSize = tableStyle.fontSize / resources.displayMetrics.scaledDensity
         typeface = if (data.isHeader) styleConfig.tableHeaderTypeface else styleConfig.tableTypeface
         setTextColor(if (data.isHeader) tableStyle.headerTextColor else tableStyle.color)

@@ -1,4 +1,5 @@
 #import "LinkRenderer.h"
+#import "ENRMChipAttachment.h"
 #import "CodeBackground.h"
 #import "ENRMLinkPillAttachment.h"
 #import "ENRMSpoilerTapUtils.h"
@@ -69,6 +70,24 @@ static NSRange ENRMCollapseLinkIntoPill(NSMutableAttributedString *output, NSRan
 {
   BOOL recognizedLink = [node.attributes[@"recognizedLink"] isEqualToString:@"true"];
   NSUInteger start = output.length;
+
+  // 0. A link the host asked to draw as a chip: one attachment stands in for
+  //    the label, carrying the link so a tap still reports the href.
+  NSString *chipURL = node.attributes[@"url"] ?: @"";
+  ENRMInlineChipConfig *chip = [_config inlineChipForURL:chipURL];
+  if (chip) {
+    NSDictionary *textAttributes = [context getTextAttributes];
+    UIFont *font = textAttributes[NSFontAttributeName];
+    ENRMChipAttachment *attachment = [ENRMChipAttachment attachmentWithChip:chip font:font];
+    NSMutableAttributedString *chipString =
+        [[NSAttributedString attributedStringWithAttachment:attachment] mutableCopy];
+    if (textAttributes.count > 0) {
+      [chipString addAttributes:textAttributes range:NSMakeRange(0, chipString.length)];
+    }
+    [output appendAttributedString:chipString];
+    [context registerLinkRange:NSMakeRange(start, output.length - start) url:chipURL];
+    return;
+  }
 
   // 1. Render children first to establish base attributes
   [_rendererFactory renderChildrenOfNode:node into:output context:context];

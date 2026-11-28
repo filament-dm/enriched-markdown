@@ -30,6 +30,7 @@ import com.swmansion.enriched.markdown.spans.MarginBottomSpan
 import com.swmansion.enriched.markdown.spans.MathMeasureRequest
 import com.swmansion.enriched.markdown.spans.MathMetrics
 import com.swmansion.enriched.markdown.spans.MathRenderMode
+import com.swmansion.enriched.markdown.styles.InlineChipConfig
 import com.swmansion.enriched.markdown.styles.LinkPillContent
 import com.swmansion.enriched.markdown.styles.StyleConfig
 import com.swmansion.enriched.markdown.utils.common.BoundsForWidthUtils
@@ -371,6 +372,7 @@ object MeasurementStore {
     val imageRequestHeaders = parseImageRequestHeaders(props.getArrayOrNull("imageRequestHeaders"))
     val imageSources = parseImageSources(props.getArrayOrNull("imageSources"))
     val linkPillContent = parseLinkPillContent(props.getArrayOrNull("linkPillContent"))
+    val inlineChips = InlineChipConfig.parseList(props.getArrayOrNull("inlineChips"))
     var result = markdown.hashCode()
     result = 31 * result + (styleMap?.hashCode() ?: 0)
     result = 31 * result + (md4cFlagsMap?.hashCode() ?: 0)
@@ -382,6 +384,7 @@ object MeasurementStore {
     result = 31 * result + imageRequestHeaders.hashCode()
     result = 31 * result + imageSources.hashCode()
     result = 31 * result + linkPillContent.hashCode()
+    result = 31 * result + inlineChips.hashCode()
     result = 31 * result + props.getIntOrDefault("numberOfLines", 0)
     result = 31 * result + props.getStringOrDefault("ellipsizeMode", EllipsizeUtils.DEFAULT_MODE).hashCode()
     return result
@@ -448,6 +451,7 @@ object MeasurementStore {
         parseLinkPillContent(props.getArrayOrNull("linkPillContent")),
         linkRecognition.text,
         linkRecognition.inlineCode,
+        InlineChipConfig.parseList(props.getArrayOrNull("inlineChips")),
       )
     spannable?.replaceMathSpansWithPlaceholders(context)
     val textToMeasure = spannable ?: markdown
@@ -575,6 +579,7 @@ object MeasurementStore {
       style.imageRequestHeaders = parseImageRequestHeaders(props.getArrayOrNull("imageRequestHeaders"))
       style.imageSourceOverrides = imageSources
       style.linkPillContent = parseLinkPillContent(props.getArrayOrNull("linkPillContent"))
+      style.inlineChips = InlineChipConfig.parseList(props.getArrayOrNull("inlineChips"))
       val segments = splitASTIntoSegments(ast)
       val renderedSegments = MarkdownSegmentRenderer.render(segments, style, context, null, null)
 
@@ -671,6 +676,7 @@ object MeasurementStore {
     linkPillContent: Map<String, LinkPillContent> = emptyMap(),
     linkRegex: LinkRegexConfig? = null,
     inlineCodeLinkRegex: LinkRegexConfig? = null,
+    inlineChips: List<InlineChipConfig> = emptyList(),
   ): Spannable? {
     if (styleMap == null) return null
 
@@ -679,6 +685,7 @@ object MeasurementStore {
       val style = StyleConfig(styleMap, context, allowFontScaling, maxFontSizeMultiplier)
       style.imageRequestHeaders = imageRequestHeaders
       style.linkPillContent = linkPillContent
+      style.inlineChips = inlineChips
       measureRenderer.configure(style, context)
       measureRenderer.renderDocument(ast, null)
     } catch (e: Exception) {

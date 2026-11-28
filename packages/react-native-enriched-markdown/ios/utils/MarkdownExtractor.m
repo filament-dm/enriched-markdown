@@ -3,6 +3,7 @@
 #import "BlockquoteBorder.h"
 #import "CodeBackground.h"
 #import "ENRMFeatureFlags.h"
+#import "ENRMChipAttachment.h"
 #import "ENRMImageAttachment.h"
 #import "ENRMLinkPillText.h"
 #import "ENRMTextLinkAttributes.h"
@@ -131,6 +132,9 @@ NSString *_Nullable extractMarkdownFromAttributedString(NSAttributedString *attr
 
   range.length = MIN(range.length, attributedText.length - range.location);
   attributedText = ENRMAttributedStringByExpandingLinkPills(attributedText, &range);
+
+  attributedText = [ENRMChipAttachment textByExpandingChips:[attributedText attributedSubstringFromRange:range]];
+  range = NSMakeRange(0, attributedText.length);
 
   NSMutableString *result = [NSMutableString string];
 

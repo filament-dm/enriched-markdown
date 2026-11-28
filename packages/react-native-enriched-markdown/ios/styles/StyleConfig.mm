@@ -30,6 +30,9 @@ static inline NSString *normalizedFontWeight(NSString *fontWeight)
 @implementation LinkVariantConfig
 @end
 
+@implementation ENRMInlineChipConfig
+@end
+
 @interface LinkVariantRegexEntry : NSObject
 @property (nonatomic, strong) NSRegularExpression *regex;
 @property (nonatomic, strong) LinkVariantConfig *variant;
@@ -124,6 +127,8 @@ static inline NSString *normalizedFontWeight(NSString *fontWeight)
   RCTUIColor *_linkBackgroundColor;
   NSArray<LinkVariantConfig *> *_linkVariants;
   NSArray<LinkVariantRegexEntry *> *_compiledVariantRegexes;
+  NSArray<ENRMInlineChipConfig *> *_inlineChips;
+  NSDictionary<NSString *, ENRMInlineChipConfig *> *_inlineChipsByHref;
   // Strong properties
   NSString *_strongFontFamily;
   NSString *_strongFontWeight;
@@ -288,6 +293,8 @@ static inline NSString *normalizedFontWeight(NSString *fontWeight)
   _linkUnderline = YES;
   _linkVariants = @[];
   _compiledVariantRegexes = @[];
+  _inlineChips = @[];
+  _inlineChipsByHref = @{};
   _primaryFont = [[ENRMFontSlot alloc] init];
   _paragraphFont = [[ENRMFontSlot alloc] init];
   _h1Font = [[ENRMFontSlot alloc] init];
@@ -434,6 +441,8 @@ static inline NSString *normalizedFontWeight(NSString *fontWeight)
   copy->_linkBackgroundColor = [_linkBackgroundColor copy];
   copy->_linkVariants = [_linkVariants copy];
   copy->_compiledVariantRegexes = [_compiledVariantRegexes copy];
+  copy->_inlineChips = [_inlineChips copy];
+  copy->_inlineChipsByHref = [_inlineChipsByHref copy];
   copy->_strongFontFamily = [_strongFontFamily copy];
   copy->_strongFontWeight = [_strongFontWeight copy];
   copy->_strongColor = [_strongColor copy];
@@ -1406,6 +1415,31 @@ static inline NSString *normalizedFontWeight(NSString *fontWeight)
     }
   }
   return nil;
+}
+
+- (NSArray<ENRMInlineChipConfig *> *)inlineChips
+{
+  return _inlineChips;
+}
+
+- (void)setInlineChips:(NSArray<ENRMInlineChipConfig *> *)newValue
+{
+  _inlineChips = newValue ?: @[];
+  NSMutableDictionary<NSString *, ENRMInlineChipConfig *> *byHref =
+      [NSMutableDictionary dictionaryWithCapacity:_inlineChips.count];
+  for (ENRMInlineChipConfig *chip in _inlineChips) {
+    if (chip.href.length > 0 && byHref[chip.href] == nil) {
+      byHref[chip.href] = chip;
+    }
+  }
+  _inlineChipsByHref = [byHref copy];
+}
+
+- (nullable ENRMInlineChipConfig *)inlineChipForURL:(NSString *)url
+{
+  if (_inlineChipsByHref.count == 0 || url.length == 0)
+    return nil;
+  return _inlineChipsByHref[url];
 }
 
 - (NSString *)strongFontFamily

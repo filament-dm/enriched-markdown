@@ -50,6 +50,23 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong, nullable) RCTUIColor *backgroundColor;
 @end
 
+/**
+ * A link that renders as an inline chip (an avatar or glyph beside a label)
+ * instead of styled text. Populated from the JS `inlineChips` prop, keyed by
+ * the link's exact href, and consumed by LinkRenderer.
+ */
+@interface ENRMInlineChipConfig : NSObject
+@property (nonatomic, copy) NSString *href;
+@property (nonatomic, copy) NSString *label;
+@property (nonatomic, copy) NSString *imageURL;
+@property (nonatomic, copy) NSString *glyphText;
+@property (nonatomic, copy) NSString *shape;
+@property (nonatomic, strong, nullable) RCTUIColor *color;
+@property (nonatomic, strong, nullable) RCTUIColor *backgroundColor;
+@property (nonatomic, strong, nullable) RCTUIColor *avatarBackgroundColor;
+@property (nonatomic, strong, nullable) RCTUIColor *glyphColor;
+@end
+
 @interface StyleConfig : NSObject <NSCopying>
 - (instancetype)init;
 - (CGFloat)fontScaleMultiplier;
@@ -206,6 +223,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSArray<LinkVariantConfig *> *)linkVariants;
 - (void)setLinkVariants:(NSArray<LinkVariantConfig *> *)newValue;
 - (nullable LinkVariantConfig *)effectiveLinkVariantForURL:(NSString *)url;
+- (NSArray<ENRMInlineChipConfig *> *)inlineChips;
+- (void)setInlineChips:(NSArray<ENRMInlineChipConfig *> *)newValue;
+- (nullable ENRMInlineChipConfig *)inlineChipForURL:(NSString *)url;
 // Strong properties
 - (NSString *)strongFontFamily;
 - (void)setStrongFontFamily:(NSString *)newValue;

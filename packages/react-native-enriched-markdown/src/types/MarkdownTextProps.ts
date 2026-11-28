@@ -172,6 +172,33 @@ export interface StreamingConfig {
   mediaMode?: 'hidden' | 'progressive';
 }
 
+/**
+ * A link drawn as an inline chip, a small avatar (or glyph) beside a label,
+ * in place of its text. Keyed by the link's exact destination as written in
+ * the markdown. A tap still reports the href through `onLinkPress`.
+ * @platform ios
+ */
+export interface InlineChip {
+  /** The link destination, matched exactly. */
+  href: string;
+  /** The text in the chip, truncated with an ellipsis past 200pt. */
+  label: string;
+  /** An http(s) or file URL for the 14pt avatar. Omit for a glyph instead. */
+  imageUri?: string;
+  /** A short glyph (`#`, `@`, an initial) drawn until the image loads, or in its place. */
+  glyphText?: string;
+  /** Avatar and pill corners: a round avatar on a pill, or a squircle. */
+  shape?: 'circle' | 'squircle';
+  /** Label colour. */
+  color: ColorValue;
+  /** Pill fill. */
+  backgroundColor: ColorValue;
+  /** Fill behind the glyph while there is no image. */
+  avatarBackgroundColor?: ColorValue;
+  /** Glyph colour. */
+  glyphColor?: ColorValue;
+}
+
 export interface EnrichedMarkdownTextProps extends Omit<ViewProps, 'style'> {
   /**
    * Markdown content to render.
@@ -475,6 +502,11 @@ export interface EnrichedMarkdownTextProps extends Omit<ViewProps, 'style'> {
    * @platform ios, android, web
    */
   linkRecognition?: LinkRecognition;
+  /**
+   * Links to draw as inline chips instead of styled text, matched by href.
+   * @platform ios
+   */
+  inlineChips?: ReadonlyArray<InlineChip>;
   /**
    * Controls the built-in items added to the native text selection menu and
    * lets you localize their labels. Custom app-provided actions are controlled

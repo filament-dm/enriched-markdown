@@ -177,6 +177,16 @@ class StyleConfig(
   /** Per-link pill content keyed by exact URL; content, so it lives outside the style map. */
   var linkPillContent: Map<String, LinkPillContent> = emptyMap()
 
+  // Links drawn as inline chips, keyed by href as written in the markdown.
+  var inlineChips: List<InlineChipConfig> = emptyList()
+    set(value) {
+      field = value
+      inlineChipsByHref = value.associateBy { it.href }
+    }
+  private var inlineChipsByHref: Map<String, InlineChipConfig> = emptyMap()
+
+  fun inlineChipForUrl(url: String): InlineChipConfig? = inlineChipsByHref[url]
+
   val videoStyle: VideoStyle by lazy {
     val map =
       requireNotNull(style.getMap("video")) {

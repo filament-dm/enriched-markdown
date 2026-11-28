@@ -1436,6 +1436,13 @@ static char kENRMSegmentFadeAnimatorKey;
     }
   }
 
+  if (applyInlineChipsToConfig(_config, newViewProps.inlineChips, oldViewProps.inlineChips)) {
+    _dirtyFlags |= ENRMDirtyForceHeight | ENRMDirtyRender;
+    if (!markdownChanged) {
+      _dirtyFlags |= ENRMDirtyRecreateSegments;
+    }
+  }
+
   if (ENRMImageRequestHeadersChanged(oldViewProps.imageRequestHeaders, newViewProps.imageRequestHeaders)) {
     [_config setImageRequestHeaders:ENRMImageRequestHeadersFromProps(newViewProps.imageRequestHeaders)];
     _dirtyFlags |= ENRMDirtyRender;

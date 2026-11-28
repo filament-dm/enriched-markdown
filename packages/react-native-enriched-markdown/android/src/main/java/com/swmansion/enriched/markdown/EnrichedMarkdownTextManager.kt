@@ -14,6 +14,7 @@ import com.facebook.react.viewmanagers.EnrichedMarkdownTextManagerDelegate
 import com.facebook.react.viewmanagers.EnrichedMarkdownTextManagerInterface
 import com.facebook.yoga.YogaMeasureMode
 import com.swmansion.enriched.markdown.spoiler.SpoilerOverlay
+import com.swmansion.enriched.markdown.styles.InlineChipConfig
 import com.swmansion.enriched.markdown.utils.common.applyReactBorderProps
 import com.swmansion.enriched.markdown.utils.common.emitContextMenuItemPress
 import com.swmansion.enriched.markdown.utils.common.emitLatexError
@@ -350,6 +351,15 @@ class EnrichedMarkdownTextManager :
   ) {
     if (view == null) return
     view.setLinkPillContent(parseLinkPillContent(value))
+  }
+
+  @ReactProp(name = "inlineChips")
+  override fun setInlineChips(
+    view: EnrichedMarkdownText?,
+    value: ReadableArray?,
+  ) {
+    if (view == null) return
+    view.setInlineChips(InlineChipConfig.parseList(value))
   }
 
   @ReactProp(name = "selectionMenuConfig")

@@ -4,6 +4,7 @@ import android.text.SpannableStringBuilder
 import android.text.TextPaint
 import android.text.style.ReplacementSpan
 import com.swmansion.enriched.markdown.parser.MarkdownASTNode
+import com.swmansion.enriched.markdown.spans.ChipSpan
 import com.swmansion.enriched.markdown.spans.LinkPillSpan
 import com.swmansion.enriched.markdown.spans.LinkSpan
 import com.swmansion.enriched.markdown.spans.SpoilerSpan
@@ -25,6 +26,22 @@ class LinkRenderer(
   ) {
     val url = node.getAttribute("url") ?: return
     val recognizedLink = node.getAttribute("recognizedLink") == "true"
+
+    // A link the host asked to draw as a chip: the label text carries a
+    // ChipSpan, and a LinkSpan on the same range so a tap still reports it.
+    val chip = config.style.inlineChipForUrl(url)
+    if (chip != null && chip.label.isNotEmpty()) {
+      factory.renderWithSpan(builder, { builder.append(chip.label) }) { start, end, blockStyle ->
+        builder.setSpan(ChipSpan(factory.context, chip, blockStyle), start, end, SPAN_FLAGS_EXCLUSIVE_EXCLUSIVE)
+        builder.setSpan(
+          LinkSpan(url, onLinkPress, onLinkLongPress, factory.styleCache, blockStyle, factory.context),
+          start,
+          end,
+          SPAN_FLAGS_EXCLUSIVE_EXCLUSIVE,
+        )
+      }
+      return
+    }
 
     factory.renderWithSpan(builder, { factory.renderChildren(node, builder, onLinkPress, onLinkLongPress) }) { start, end, blockStyle ->
       val variant = factory.styleCache.resolvedVariantForUrl(url)

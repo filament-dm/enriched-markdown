@@ -106,6 +106,20 @@ interface LinkPillInternal {
 }
 
 // Mirrors EnrichedMarkdownNativeComponent.ts — kept in sync manually (codegen spec files must be self-contained).
+// A link drawn as an inline chip (avatar or glyph beside a label) in place of
+// its text. Keyed by the link's exact href. Colors are processed ints.
+interface InlineChipInternal {
+  href: string;
+  label: string;
+  imageUri: string;
+  glyphText: string;
+  shape: string;
+  color: ColorValue;
+  backgroundColor: ColorValue;
+  avatarBackgroundColor: ColorValue;
+  glyphColor: ColorValue;
+}
+
 interface LinkVariantEntryInternal {
   pattern: string;
   color: ColorValue;
@@ -674,6 +688,11 @@ export interface NativeProps extends ViewProps {
   /** Link long-press menus (iOS 17+): item lists by URL pattern, in matching order. */
   linkContextMenuItems?: ReadonlyArray<Readonly<LinkContextMenuItemsConfig>>;
   onLinkContextMenuItemPress?: CodegenTypes.BubblingEventHandler<OnLinkContextMenuItemPressEvent>;
+  /**
+   * Links to draw as inline chips instead of styled text, keyed by href.
+   * @platform ios
+   */
+  inlineChips?: ReadonlyArray<Readonly<InlineChipInternal>>;
   /**
    * Built-in items to show in the text selection context menu.
    */

@@ -15,6 +15,7 @@ import com.facebook.react.viewmanagers.EnrichedMarkdownManagerDelegate
 import com.facebook.react.viewmanagers.EnrichedMarkdownManagerInterface
 import com.facebook.yoga.YogaMeasureMode
 import com.swmansion.enriched.markdown.spoiler.SpoilerOverlay
+import com.swmansion.enriched.markdown.styles.InlineChipConfig
 import com.swmansion.enriched.markdown.utils.common.CodeBlockStreamingMode
 import com.swmansion.enriched.markdown.utils.common.MediaStreamingMode
 import com.swmansion.enriched.markdown.utils.common.TableStreamingMode
@@ -404,6 +405,15 @@ class EnrichedMarkdownManager :
   ) {
     if (view == null) return
     view.setLinkPillContent(parseLinkPillContent(value))
+  }
+
+  @ReactProp(name = "inlineChips")
+  override fun setInlineChips(
+    view: EnrichedMarkdown?,
+    value: ReadableArray?,
+  ) {
+    if (view == null) return
+    view.setInlineChips(InlineChipConfig.parseList(value))
   }
 
   @ReactProp(name = "selectionMenuConfig")

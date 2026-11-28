@@ -1289,3 +1289,48 @@ BOOL applyMarkdownStyleToConfig(StyleConfig *config, const MarkdownStyle &newSty
 
   return changed;
 }
+
+/**
+ * Maps the codegen-generated `inlineChips` prop onto StyleConfig. Templated
+ * for the same reason as applyMarkdownStyleToConfig: the two components get
+ * two distinct C++ struct types with identical fields. Returns YES when the
+ * chips changed and a re-render is due.
+ */
+template <typename ChipStruct>
+BOOL applyInlineChipsToConfig(StyleConfig *config,
+                              const std::vector<ChipStruct> &chips,
+                              const std::vector<ChipStruct> &oldChips)
+{
+  BOOL changed = chips.size() != oldChips.size();
+  if (!changed) {
+    for (size_t i = 0; i < chips.size(); i++) {
+      const auto &a = chips[i];
+      const auto &b = oldChips[i];
+      if (a.href != b.href || a.label != b.label || a.imageUri != b.imageUri || a.glyphText != b.glyphText ||
+          a.shape != b.shape || a.color != b.color || a.backgroundColor != b.backgroundColor ||
+          a.avatarBackgroundColor != b.avatarBackgroundColor || a.glyphColor != b.glyphColor) {
+        changed = YES;
+        break;
+      }
+    }
+  }
+  if (!changed) {
+    return NO;
+  }
+  NSMutableArray<ENRMInlineChipConfig *> *out = [NSMutableArray arrayWithCapacity:chips.size()];
+  for (const auto &entry : chips) {
+    ENRMInlineChipConfig *chip = [[ENRMInlineChipConfig alloc] init];
+    chip.href = [[NSString alloc] initWithUTF8String:entry.href.c_str()];
+    chip.label = [[NSString alloc] initWithUTF8String:entry.label.c_str()];
+    chip.imageURL = [[NSString alloc] initWithUTF8String:entry.imageUri.c_str()];
+    chip.glyphText = [[NSString alloc] initWithUTF8String:entry.glyphText.c_str()];
+    chip.shape = [[NSString alloc] initWithUTF8String:entry.shape.c_str()];
+    chip.color = RCTUIColorFromSharedColor(entry.color);
+    chip.backgroundColor = RCTUIColorFromSharedColor(entry.backgroundColor);
+    chip.avatarBackgroundColor = RCTUIColorFromSharedColor(entry.avatarBackgroundColor);
+    chip.glyphColor = RCTUIColorFromSharedColor(entry.glyphColor);
+    [out addObject:chip];
+  }
+  [config setInlineChips:out];
+  return YES;
+}

@@ -1,4 +1,5 @@
 export type { LinkVariantStyle, LinkPillStyle } from './types/MarkdownStyle';
+export type { InlineChip } from './types/MarkdownTextProps';
 export type { LinkPillContent } from './types/MarkdownTextProps';
 export type {
   LinkContextMenuItem,

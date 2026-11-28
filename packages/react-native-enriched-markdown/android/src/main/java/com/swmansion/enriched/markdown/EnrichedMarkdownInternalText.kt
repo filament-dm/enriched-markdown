@@ -9,6 +9,7 @@ import android.view.MotionEvent
 import com.swmansion.enriched.markdown.accessibility.AccessibilityLabels
 import com.swmansion.enriched.markdown.accessibility.AccessibleMarkdownTextView
 import com.swmansion.enriched.markdown.segments.BlockSegmentView
+import com.swmansion.enriched.markdown.spans.ChipSpan
 import com.swmansion.enriched.markdown.spoiler.SpoilerCapable
 import com.swmansion.enriched.markdown.spoiler.SpoilerOverlay
 import com.swmansion.enriched.markdown.spoiler.SpoilerOverlayDrawer
@@ -79,6 +80,7 @@ class EnrichedMarkdownInternalText
 
     fun applyStyledText(styledText: CharSequence) {
       text = styledText
+      ChipSpan.registerInTextView(this)
 
       if (movementMethod !is LinkLongPressMovementMethod) {
         movementMethod = LinkLongPressMovementMethod.createInstance()

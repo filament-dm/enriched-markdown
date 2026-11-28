@@ -37,6 +37,13 @@ inline folly::dynamic toDynamic(const EnrichedMarkdownTextProps &props) {
   // Recognition changes line wrapping, so measurement must parse with the view's patterns.
   serializedProps["linkRecognition"] = toDynamic(props.linkRecognition);
 
+  // Chips change line breaking, so the measurement pass needs them too.
+  folly::dynamic inlineChips = folly::dynamic::array();
+  for (const auto &chip : props.inlineChips) {
+    inlineChips.push_back(toDynamic(chip));
+  }
+  serializedProps["inlineChips"] = std::move(inlineChips);
+
   return serializedProps;
 }
 
@@ -78,6 +85,13 @@ inline folly::dynamic toDynamic(const EnrichedMarkdownProps &props) {
 
   // Recognition changes line wrapping, so measurement must parse with the view's patterns.
   serializedProps["linkRecognition"] = toDynamic(props.linkRecognition);
+
+  // Chips change line breaking, so the measurement pass needs them too.
+  folly::dynamic inlineChips = folly::dynamic::array();
+  for (const auto &chip : props.inlineChips) {
+    inlineChips.push_back(toDynamic(chip));
+  }
+  serializedProps["inlineChips"] = std::move(inlineChips);
 
   return serializedProps;
 }

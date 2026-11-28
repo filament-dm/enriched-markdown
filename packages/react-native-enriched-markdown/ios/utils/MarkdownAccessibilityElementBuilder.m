@@ -2,6 +2,7 @@
 #import "AccessibilityInfo.h"
 #import "BlockquoteBorder.h"
 #import "ENRMAccessibilityLabels.h"
+#import "ENRMChipAttachment.h"
 #import "ENRMLinkPillAttachment.h"
 #include <TargetConditionals.h>
 
@@ -129,6 +130,10 @@ static const CGFloat kFocusRectPadding = 2.0;
                                        effectiveRange:NULL];
       if ([attachment isKindOfClass:ENRMLinkPillAttachment.class])
         label = [(ENRMLinkPillAttachment *)attachment linkAccessibilityLabel];
+      else if ([attachment isKindOfClass:ENRMChipAttachment.class])
+        label = [ENRMChipAttachment
+                    textByExpandingChips:[textView.textStorage attributedSubstringFromRange:itemRange]]
+                    .string;
     }
     [elements addObject:[self createElementForRange:itemRange
                                                type:type

@@ -24,9 +24,11 @@ import com.swmansion.enriched.markdown.math.LatexErrorReporter
 import com.swmansion.enriched.markdown.parser.Md4cFlags
 import com.swmansion.enriched.markdown.parser.Parser
 import com.swmansion.enriched.markdown.renderer.Renderer
+import com.swmansion.enriched.markdown.spans.ChipSpan
 import com.swmansion.enriched.markdown.spoiler.SpoilerCapable
 import com.swmansion.enriched.markdown.spoiler.SpoilerOverlay
 import com.swmansion.enriched.markdown.spoiler.SpoilerOverlayDrawer
+import com.swmansion.enriched.markdown.styles.InlineChipConfig
 import com.swmansion.enriched.markdown.styles.LinkPillContent
 import com.swmansion.enriched.markdown.styles.StyleConfig
 import com.swmansion.enriched.markdown.utils.common.BreakStrategyUtils
@@ -118,6 +120,7 @@ class EnrichedMarkdownText
     private var allowTrailingMargin: Boolean = false
     private var imageRequestHeaders: Map<String, String> = emptyMap()
     private var linkPillContent: Map<String, LinkPillContent> = emptyMap()
+    private var inlineChips: List<InlineChipConfig> = emptyList()
 
     private var streamingAnimation: Boolean = false
     private var previousTextLength: Int = 0
@@ -168,6 +171,7 @@ class EnrichedMarkdownText
       val newStyle = style?.let { StyleConfig(it, context, allowFontScaling, maxFontSizeMultiplier) }
       newStyle?.imageRequestHeaders = imageRequestHeaders
       newStyle?.linkPillContent = linkPillContent
+      newStyle?.inlineChips = inlineChips
       if (markdownStyle == newStyle) return
       markdownStyle = newStyle
       updateJustificationMode(newStyle)
@@ -185,6 +189,13 @@ class EnrichedMarkdownText
       if (linkPillContent == content) return
       linkPillContent = content
       markdownStyle?.linkPillContent = content
+      scheduleRenderIfNeeded()
+    }
+
+    fun setInlineChips(chips: List<InlineChipConfig>) {
+      if (inlineChips == chips) return
+      inlineChips = chips
+      markdownStyle?.inlineChips = chips
       scheduleRenderIfNeeded()
     }
 
@@ -281,6 +292,7 @@ class EnrichedMarkdownText
           StyleConfig(styleMap, context, allowFontScaling, maxFontSizeMultiplier).also {
             it.imageRequestHeaders = imageRequestHeaders
             it.linkPillContent = linkPillContent
+            it.inlineChips = inlineChips
           }
         updateJustificationMode(markdownStyle)
       }
@@ -341,6 +353,7 @@ class EnrichedMarkdownText
       }
 
       text = styledText
+      ChipSpan.registerInTextView(this)
 
       applyInteractivity()
 

@@ -1,5 +1,6 @@
 #import "PasteboardUtils.h"
 #import "ENRMImageAttachment.h"
+#import "ENRMChipAttachment.h"
 #import "ENRMLinkPillText.h"
 #import "HTMLGenerator.h"
 #import "MarkdownExtractor.h"
@@ -93,6 +94,7 @@ NSString *_Nullable copyAttributedStringToPasteboard(NSAttributedString *attribu
 
   // Expanded once here for the plain-text flavor; the exporters below then have nothing left to expand.
   attributedString = ENRMAttributedStringByExpandingLinkPills(attributedString, NULL);
+  attributedString = [ENRMChipAttachment textByExpandingChips:attributedString];
 
   NSMutableDictionary *items = [NSMutableDictionary dictionary];
 

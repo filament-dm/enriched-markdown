@@ -34,6 +34,7 @@ import com.swmansion.enriched.markdown.slots.EnrichedMarkdownBlockSlotView
 import com.swmansion.enriched.markdown.slots.SlotPlacements
 import com.swmansion.enriched.markdown.spoiler.SpoilerOverlay
 import com.swmansion.enriched.markdown.styles.ImageSourceOverride
+import com.swmansion.enriched.markdown.styles.InlineChipConfig
 import com.swmansion.enriched.markdown.styles.LinkPillContent
 import com.swmansion.enriched.markdown.styles.StyleConfig
 import com.swmansion.enriched.markdown.utils.common.BreakStrategyUtils
@@ -144,6 +145,7 @@ class EnrichedMarkdown(
   private var imageRequestHeaders: Map<String, String> = emptyMap()
   private var imageSourceOverrides: Map<String, ImageSourceOverride> = emptyMap()
   private var linkPillContent: Map<String, LinkPillContent> = emptyMap()
+  private var inlineChips: List<InlineChipConfig> = emptyList()
 
   // Fabric children (the React slot views) live here, above the segments, so the
   // segment reconciler's child indices stay its own. Fabric positions them.
@@ -267,6 +269,7 @@ class EnrichedMarkdown(
     newConfig?.imageRequestHeaders = imageRequestHeaders
     newConfig?.imageSourceOverrides = imageSourceOverrides
     newConfig?.linkPillContent = linkPillContent
+    newConfig?.inlineChips = inlineChips
     if (markdownStyle == newConfig) return
     markdownStyle = newConfig
     dirtyFlags += DirtyFlag.RECREATE_SEGMENTS
@@ -318,6 +321,16 @@ class EnrichedMarkdown(
     linkPillContent = content
     markdownStyle?.linkPillContent = content
     // A label can change the pill's width and so the wrapped height.
+    dirtyFlags += DirtyFlag.RECREATE_SEGMENTS
+    dirtyFlags += DirtyFlag.FORCE_HEIGHT
+    renderPending = true
+  }
+
+  fun setInlineChips(chips: List<InlineChipConfig>) {
+    if (inlineChips == chips) return
+    inlineChips = chips
+    markdownStyle?.inlineChips = chips
+    // Chips change line breaking, so the wrapped height too.
     dirtyFlags += DirtyFlag.RECREATE_SEGMENTS
     dirtyFlags += DirtyFlag.FORCE_HEIGHT
     renderPending = true
@@ -554,6 +567,7 @@ class EnrichedMarkdown(
           config.imageRequestHeaders = imageRequestHeaders
           config.imageSourceOverrides = imageSourceOverrides
           config.linkPillContent = linkPillContent
+          config.inlineChips = inlineChips
         }
     }
   }
