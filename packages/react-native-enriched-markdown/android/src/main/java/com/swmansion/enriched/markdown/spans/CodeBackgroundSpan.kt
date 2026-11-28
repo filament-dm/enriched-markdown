@@ -13,9 +13,11 @@ import kotlin.math.min
 
 class CodeBackgroundSpan(
   private val styleConfig: StyleConfig,
+  density: Float = 1f,
 ) : LineBackgroundSpan {
   companion object {
-    private const val CORNER_RADIUS = 6.0f
+    private const val CORNER_RADIUS_DP = 4.0f
+    private const val PADDING_H_DP = 2.0f
     private const val BORDER_WIDTH = 1.0f
 
     private val sharedBackgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -27,6 +29,9 @@ class CodeBackgroundSpan(
         strokeCap = Paint.Cap.ROUND
       }
   }
+
+  private val cornerRadius = CORNER_RADIUS_DP * density
+  private val paddingH = PADDING_H_DP * density
 
   // Reusable drawing objects per instance
   private val rect = RectF()
@@ -82,7 +87,11 @@ class CodeBackgroundSpan(
           right.toFloat()
         }
 
-      rect.set(min(startX, endX), top.toFloat(), max(startX, endX), finalBottom.toFloat())
+      val rawLeft = min(startX, endX)
+      val rawRight = max(startX, endX)
+      val paddedLeft = if (isFirst) max(left.toFloat(), rawLeft - paddingH) else rawLeft
+      val paddedRight = if (isLast) min(right.toFloat(), rawRight + paddingH) else rawRight
+      rect.set(paddedLeft, top.toFloat(), paddedRight, finalBottom.toFloat())
 
       // 3. Apply Style
       val codeStyle = styleConfig.codeStyle
@@ -133,7 +142,7 @@ class CodeBackgroundSpan(
     isFirst: Boolean,
     isLast: Boolean,
   ) {
-    val r = CORNER_RADIUS
+    val r = cornerRadius
     path.reset()
 
     if (isFirst) {
@@ -165,23 +174,23 @@ class CodeBackgroundSpan(
   ) = when {
     isFirst && isLast -> {
       floatArrayOf(
-        CORNER_RADIUS,
-        CORNER_RADIUS,
-        CORNER_RADIUS,
-        CORNER_RADIUS,
-        CORNER_RADIUS,
-        CORNER_RADIUS,
-        CORNER_RADIUS,
-        CORNER_RADIUS,
+        cornerRadius,
+        cornerRadius,
+        cornerRadius,
+        cornerRadius,
+        cornerRadius,
+        cornerRadius,
+        cornerRadius,
+        cornerRadius,
       )
     }
 
     isFirst -> {
-      floatArrayOf(CORNER_RADIUS, CORNER_RADIUS, 0f, 0f, 0f, 0f, CORNER_RADIUS, CORNER_RADIUS)
+      floatArrayOf(cornerRadius, cornerRadius, 0f, 0f, 0f, 0f, cornerRadius, cornerRadius)
     }
 
     isLast -> {
-      floatArrayOf(0f, 0f, CORNER_RADIUS, CORNER_RADIUS, CORNER_RADIUS, CORNER_RADIUS, 0f, 0f)
+      floatArrayOf(0f, 0f, cornerRadius, cornerRadius, cornerRadius, cornerRadius, 0f, 0f)
     }
 
     else -> {

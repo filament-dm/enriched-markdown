@@ -4,8 +4,9 @@
 
 NSString *const CodeAttributeName = @"Code";
 
-static const CGFloat kCodeBackgroundCornerRadius = 2.0;
+static const CGFloat kCodeBackgroundCornerRadius = 4.0;
 static const CGFloat kCodeBackgroundBorderWidth = 0.5;
+static const CGFloat kCodeBackgroundPaddingH = 2.0;
 
 @implementation CodeBackground {
   StyleConfig *_config;
@@ -98,6 +99,18 @@ static const CGFloat kCodeBackgroundBorderWidth = 0.5;
                                  // Ensure consistent height and no gaps
                                  if (finalRect.size.height < referenceHeight) {
                                    finalRect.size.height = referenceHeight;
+                                 }
+
+                                 if (isFirst) {
+                                   CGFloat minX = origin.x;
+                                   CGFloat newX = MAX(minX, finalRect.origin.x - kCodeBackgroundPaddingH);
+                                   finalRect.size.width += (finalRect.origin.x - newX);
+                                   finalRect.origin.x = newX;
+                                 }
+                                 if (isLast) {
+                                   CGFloat maxX = origin.x + textContainer.size.width;
+                                   CGFloat newMaxX = MIN(maxX, CGRectGetMaxX(finalRect) + kCodeBackgroundPaddingH);
+                                   finalRect.size.width = MAX(0, newMaxX - finalRect.origin.x);
                                  }
 
                                  [self drawBackgroundAndBorders:finalRect
